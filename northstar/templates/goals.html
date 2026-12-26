@@ -1,0 +1,46 @@
+{% extends "base.html" %}{% import "parts.html" as p %}
+{% block title %}Goals · NorthStar{% endblock %}
+{% block main %}
+<header class="page-head home-head">
+  <div>
+    <h1>My goals</h1>
+    <p>Keep up to {{ max_active }} active. Any others wait here until you have room.</p>
+  </div>
+  <a class="button" href="{{ url_for('web.new_goal') }}">{{ p.icon('add') }}Set a goal</a>
+</header>
+{% for title, statuses in [('Active', ['active']), ('Waiting', ['waiting']), ('Finished', ['came_true', 'let_go'])] %}
+{% set group = wishes|selectattr('status', 'in', statuses)|list %}
+{% if group %}
+<section class="group">
+  <h2>{{ title }}</h2>
+  <ul class="goals">
+  {% for w in group %}
+    {% set s = states.get(w.id) %}
+    <li class="panel {{ w.status }}" style="--p:{{ s.percent / 100 if s else 0 }}">
+      {{ p.compass() }}
+      <div>
+        <p class="wish-text">{% if s %}<a class="plain" href="{{ url_for('web.goal', wish_id=w.id) }}">{{ w.text }}</a>{% else %}{{ w.text }}{% endif %}</p>
+        {% if w.category_name %}<p class="chip">{{ w.category_name }}</p>{% endif %}
+        <p class="meta">
+          {% if w.status == 'waiting' %}Waiting
+          {%- elif w.status == 'active' %}{{ s.percent|pct }}% success, best streak {{ s.best_streak }} {{ 'day' if s.best_streak == 1 else 'days' }}
+          {%- else %}{{ 'Came true' if w.status == 'came_true' else 'Let go' }} after {{ s.total }} {{ 'day' if s.total == 1 else 'days' }} of typing{%- endif %}
+          {%- if w.target_date and w.status in ('waiting', 'active') %}, target {{ w.target_date|full_date }}{% endif %}
+        </p>
+      </div>
+      <div class="actions">
+        {% if s %}<a class="link" href="{{ url_for('web.goal', wish_id=w.id) }}">Calendar</a>{% endif %}
+        {% if w.status == 'waiting' and free %}{{ p.act(w, 'start', 'Start') }}{% endif %}
+        {% if w.status == 'active' %}
+          {{ p.act(w, 'came-true', 'It came true', 'Mark this goal as come true? Its streak ends here.') }}
+          {{ p.act(w, 'let-go', 'Let go', 'Let go of this goal? Its streak ends and cannot restart.') }}
+        {% else %}{{ p.act(w, 'delete', 'Delete', 'Delete this goal and its history?') }}{% endif %}
+      </div>
+    </li>
+  {% endfor %}
+  </ul>
+</section>
+{% endif %}
+{% endfor %}
+{% if not wishes %}<p class="panel">You haven't set a goal yet.</p>{% endif %}
+{% endblock %}

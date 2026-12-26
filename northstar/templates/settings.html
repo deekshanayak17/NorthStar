@@ -1,0 +1,40 @@
+{% extends "base.html" %}{% import "parts.html" as p %}
+{% block title %}Settings · NorthStar{% endblock %}
+{% block main %}
+<header class="page-head"><h1>Settings</h1><p>Signed in as {{ g.user.email }}</p></header>
+<div class="panels">
+  <section class="panel">
+    <h2>Morning reminder</h2>
+    <form method="post" class="stack">
+      {{ p.csrf() }}
+      <label>Remind me at
+        <select name="remind_at">{% for t in times %}<option value="{{ t }}" {{ 'selected' if t == g.user.remind_at }}>{{ t|nice_time }}</option>{% endfor %}</select>
+        <small>If you haven't typed your goal, you get one more nudge at 11 AM.</small>
+      </label>
+      <label>Time zone
+        <select name="timezone">{% for z in zones %}<option {{ 'selected' if z == g.user.timezone }}>{{ z }}</option>{% endfor %}</select>
+      </label>
+      <button class="button small">Save</button>
+    </form>
+    <div class="device">
+      <p data-push-status role="status">Checking this device…</p>
+      <button class="button small" data-push-on hidden>Turn on reminders here</button>
+      <button class="button small quiet" data-push-test hidden>Send a test</button>
+      <button class="button small quiet" data-push-off hidden>Turn off here</button>
+    </div>
+  </section>
+  <section class="panel">
+    <h2>Account</h2>
+    <form method="post" action="{{ url_for('web.logout') }}">{{ p.csrf() }}<button class="button small quiet">Log out</button></form>
+    <details>
+      <summary>Delete my account</summary>
+      <form method="post" class="stack" action="{{ url_for('web.delete_account') }}">
+        {{ p.csrf() }}
+        <p>This erases your goals, streaks and reminders for good.</p>
+        <label>Password <input type="password" name="password" required autocomplete="current-password"></label>
+        <button class="button small danger">Delete everything</button>
+      </form>
+    </details>
+  </section>
+</div>
+{% endblock %}

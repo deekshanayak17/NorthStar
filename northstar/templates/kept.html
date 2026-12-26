@@ -1,0 +1,20 @@
+{% extends "base.html" %}{% import "parts.html" as p %}
+{% block title %}Done · NorthStar{% endblock %}
+{% block main %}
+<section class="sky poster done rise" style="--from:{{ before.percent / 100 }};--to:{{ state.percent / 100 }}">
+  {{ p.stars() }}
+  <div class="poster-text">
+    <div class="row">{{ p.fire(state.streak) }}{{ p.steps(state) }}</div>
+    <h1>{{ 'You are closer.' if rise else 'Done for today.' }}</h1>
+    <p class="percent">{{ state.percent|pct }}%<small>success{% if rise %} <b>+{{ rise|pct }}%</b>{% endif %}</small></p>
+    <p class="chip">{{ wish.text }}</p>
+    <p>{% if state.done_today == 'late' %}<strong>Streak saved.</strong> Come before noon tomorrow to make it count.{% else %}<strong>{{ message[0] }}</strong> {{ message[1] }}{% endif %}</p>
+    <div class="buttons">
+    {% if following %}<a class="button" href="{{ url_for('web.goal_day', wish_id=following.id, day=today) }}">Type my next goal</a>
+    {% else %}<a class="button" href="{{ url_for('web.goal', wish_id=wish.id) }}">See my calendar</a>{% endif %}
+    </div>
+  </div>
+  {{ p.compass() }}
+  {{ p.hills() }}
+</section>
+{% endblock %}

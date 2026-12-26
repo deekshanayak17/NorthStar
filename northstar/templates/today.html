@@ -1,0 +1,52 @@
+{% extends "base.html" %}{% import "parts.html" as p %}
+{% block title %}Home · NorthStar{% endblock %}
+{% block main %}
+<header class="page-head home-head">
+  <div>
+    <h1>{{ day|nice_day }}</h1>
+    <p>{% if not cards %}You have no active goals yet.
+    {% elif cards|selectattr('1.done_today')|list|length == cards|length %}All done for today. See you tomorrow morning.
+    {% elif morning %}Type your goals before noon to count fully.
+    {% else %}The morning has passed. Typing now saves your streak but adds no %.{% endif %}</p>
+  </div>
+  <a class="button" href="{{ url_for('web.new_goal') }}">{{ p.icon('add') }}Set a goal</a>
+</header>
+
+{% if cards %}{{ p.ask(has_device) }}{% endif %}
+
+{% if cards %}
+<div class="cards">
+{% for wish, s, (headline, detail), week in cards %}
+  <article class="sky goal-card" style="--p:{{ s.percent / 100 }}">
+    {{ p.stars() }}
+    <div class="goal-text">
+      {% if wish.category_name %}<p class="chip">{{ wish.category_name }}</p>{% endif %}
+      <h2>{{ wish.text }}</h2>
+      {% if wish.target_date %}<p>Until {{ wish.target_date|full_date }}</p>{% endif %}
+    </div>
+    <p class="percent">{{ s.percent|pct }}%<small>success</small></p>
+    <div class="goal-foot">
+      <div class="row">{{ p.fire(s.streak) }}{{ p.steps(s) }}</div>
+      <ol class="week">
+      {% for d, mark in week %}
+        <li class="{{ mark }} {{ 'now' if d == day }}"><span aria-hidden="true">{{ d.strftime('%a')[0] }}</span><i class="mark {{ mark }}"></i><span class="sr">{{ d|nice_day }}: {{ marks[mark] }}</span></li>
+      {% endfor %}
+      </ol>
+      <p class="message"><strong>{{ 'Done for today' if s.done_today else headline }}</strong> {{ detail }}</p>
+      <a class="button {{ 'quiet' if s.done_today }}" href="{{ url_for('web.goal', wish_id=wish.id) }}">Open calendar</a>
+    </div>
+    {{ p.hills() }}
+  </article>
+{% endfor %}
+</div>
+{% else %}
+<section class="sky empty" style="--p:.25">
+  {{ p.stars() }}{{ p.compass() }}
+  <div>
+    <h2>Point your compass at something.</h2>
+    <p>Each morning you type your goal, the needle turns a little closer to north.</p>
+  </div>
+  {{ p.hills() }}
+</section>
+{% endif %}
+{% endblock %}

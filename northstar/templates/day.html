@@ -1,0 +1,37 @@
+{% extends "base.html" %}{% import "parts.html" as p %}
+{% block title %}{{ chosen|nice_day }} · NorthStar{% endblock %}
+{% set words = {'morning': 'Typed in the morning', 'late': 'Typed late, streak saved', 'missed': 'Missed', 'open': 'Not typed yet', 'free': 'Not typed, and not counted as missed'} %}
+{% block page %}writing{% endblock %}
+{% block main %}
+<div class="day">
+  <p><a class="back" href="{{ url_for('web.goal', wish_id=wish.id, month=chosen.strftime('%Y-%m')) }}">{{ p.icon('back') }}Calendar</a></p>
+  <h1>{{ chosen|nice_day }}{{ ', today' if chosen == today }}</h1>
+  {% if mark == 'open' %}
+  <form method="post" class="oath" data-oath autocomplete="off">
+    {{ p.csrf() }}
+    <input type="hidden" name="opened" value="{{ opened }}">
+    <input type="hidden" name="inputs" value="0">
+    <div class="preview sky" style="--p:0" data-progress>
+      {{ p.compass() }}
+      {% if wish.description %}<p class="heading">{{ wish.text }}</p>{% endif %}
+      <p class="wish-line {{ 'long' if wish.phrase|length > 80 }}" data-wish="{{ wish.phrase }}"><span class="lit"></span><span class="rest">{{ wish.phrase }}</span></p>
+    </div>
+    <label for="typed">Type your goal</label>
+    <textarea id="typed" name="typed" rows="3" required autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" aria-describedby="hint" data-gramm="false"></textarea>
+    <p id="hint" class="hint {{ 'bad' if error }}" role="status">{{ error or 'Every word by hand. Pasting is switched off.' }}</p>
+    <button class="button" data-submit>{{ 'Save today' if morning else 'Save my streak' }}</button>
+    {% if not morning %}<small>It's past noon, so this saves your streak but adds no %.</small>{% endif %}
+    <noscript><p class="hint bad">Turn on JavaScript to type your goal.</p></noscript>
+  </form>
+  {% else %}
+  <p class="result"><i class="mark {{ mark }}" aria-hidden="true"></i>{{ words[mark] }}</p>
+  {% if typed %}
+  <div class="preview panel">
+    {% if typed != wish.text %}<p class="heading">{{ wish.text }}</p>{% endif %}
+    <p class="wish-line {{ 'long' if typed|length > 80 }}">{{ typed }}</p>
+  </div>
+  {% endif %}
+  <small>{{ 'You already typed your goal today.' if chosen == today and typed else 'Past days can be viewed but not changed.' }}</small>
+  {% endif %}
+</div>
+{% endblock %}

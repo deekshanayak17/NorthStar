@@ -1,0 +1,24 @@
+{% extends "base.html" %}{% import "parts.html" as p with context %}
+{% set new = mode == 'signup' %}
+{% block title %}{{ 'Sign up' if new else 'Log in' }} · NorthStar{% endblock %}
+{% block page %}split{% endblock %}
+{% block main %}
+<div class="sky side" style="--p:{{ '.35' if new else '.7' }}">{{ p.stars() }}{{ p.compass() }}{{ p.hills() }}</div>
+<div class="narrow">
+  <div>{{ p.logo() }}<p class="tagline">Write your future. Build it daily.</p></div>
+  <h1>{{ 'Create your account' if new else 'Welcome back' }}</h1>
+  <form method="post" class="stack">
+    {{ p.csrf() }}
+    <label>Email
+      <input name="email" type="{{ 'email' if new else 'text' }}" inputmode="email" required maxlength="254" autocomplete="{{ 'email' if new else 'username' }}" autocapitalize="none" spellcheck="false" value="{{ request.form.get('email', '') }}">
+    </label>
+    <label>Password
+      <input name="password" type="password" required maxlength="200" {% if new %}minlength="8"{% endif %} autocomplete="{{ 'new-password' if new else 'current-password' }}">
+      {% if new %}<small>At least 8 characters. It can't be reset by email yet, so keep it safe.</small>{% endif %}
+    </label>
+    {% if new %}<input type="hidden" name="timezone" data-timezone>{% endif %}
+    <button class="button">{{ 'Sign up' if new else 'Log in' }}</button>
+  </form>
+  <p>{% if new %}Already have an account? <a href="{{ url_for('web.login') }}">Log in</a>{% else %}New here? <a href="{{ url_for('web.signup') }}">Sign up</a>{% endif %}</p>
+</div>
+{% endblock %}

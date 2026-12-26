@@ -1,0 +1,18 @@
+{% extends "base.html" %}{% import "parts.html" as p with context %}
+{% block page %}full{% endblock %}
+{% block main %}
+<section class="sky poster rise" style="--from:.05;--to:.8">
+  {{ p.stars() }}
+  <div class="poster-text">
+    {{ p.logo() }}
+    <h1>Write your future. <span>Build it daily.</span></h1>
+    <p>Type your goal by hand every morning, keep your streak, and turn your needle north.</p>
+    <div class="buttons">
+      <a class="button" href="{{ url_for('web.signup') }}">Set my goal</a>
+      <a class="button quiet" href="{{ url_for('web.login') }}">Log in</a>
+    </div>
+  </div>
+  {{ p.compass() }}
+  {{ p.hills() }}
+</section>
+{% endblock %}

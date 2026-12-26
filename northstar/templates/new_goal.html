@@ -1,0 +1,31 @@
+{% extends "base.html" %}{% import "parts.html" as p %}
+{% block title %}Set a goal · NorthStar{% endblock %}
+{% block main %}
+<div class="narrow goal-form">
+  <h1>Set a goal</h1>
+  <form method="post" class="stack panel">
+    {{ p.csrf() }}
+    {% set chosen = request.form.get('category', '') %}
+    <label>Category
+      <select name="category" required data-category>
+        <option value="" disabled {{ 'selected' if chosen not in categories }}>Choose a category</option>
+        {% for c in categories %}<option {{ 'selected' if c == chosen }}>{{ c }}</option>{% endfor %}
+      </select>
+    </label>
+    <label data-custom-category {{ 'hidden' if chosen != 'Other' }}>Enter your category
+      <input name="custom_category" maxlength="{{ max_custom }}" placeholder="e.g. Travel, Spirituality, Hobbies" autocomplete="off" value="{{ request.form.get('custom_category', '') }}" {{ 'required' if chosen == 'Other' else 'disabled' }}>
+    </label>
+    <label>Goal Title
+      <input name="title" required minlength="3" maxlength="140" placeholder="e.g. Complete my first marathon" autocomplete="off" value="{{ request.form.get('title', '') }}">
+    </label>
+    <label>Description
+      <textarea name="description" class="large" required minlength="3" maxlength="{{ max_description }}" placeholder="I am proud to have completed my first marathon.">{{ request.form.get('description', '') }}</textarea>
+      <small>You'll write these exact words every morning, so write in the present tense and keep them short and clear.</small>
+    </label>
+    <label>Target date
+      <input name="target" type="date" required min="{{ earliest }}" value="{{ request.form.get('target', '') }}">
+    </label>
+    <button class="button">Set my goal</button>
+  </form>
+</div>
+{% endblock %}

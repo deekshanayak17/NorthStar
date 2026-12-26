@@ -1,0 +1,67 @@
+{% extends "base.html" %}{% import "parts.html" as p %}
+{% block title %}{{ wish.text }} · NorthStar{% endblock %}
+{% set words = {'morning': 'Typed in the morning', 'late': 'Typed late, streak saved', 'missed': 'Missed', 'open': 'Not typed yet', 'free': 'Not typed, and not counted as missed'} %}
+{% block main %}
+<header class="page-head calendar-head">
+  <p><a class="back" href="{{ url_for('web.goals') }}">{{ p.icon('back') }}My goals</a></p>
+  <h1>{{ wish.text }}</h1>
+  <p>{% if wish.status != 'active' %}{{ 'Came true' if wish.status == 'came_true' else 'Let go' }} on {{ wish.ended_on|full_date }}
+  {% elif days_left is none %}No target date yet
+  {% elif days_left > 0 %}Target {{ wish.target_date|full_date }}, {{ days_left }} {{ 'day' if days_left == 1 else 'days' }} to go
+  {% elif days_left == 0 %}Your target date is today
+  {% else %}Your target date was {{ wish.target_date|full_date }}{% endif %}</p>
+</header>
+
+{% if wish.status == 'active' and (days_left is none or days_left <= 0) %}
+<div class="notice ask">
+  <p>{{ 'When do you want to reach this goal?' if days_left is none else 'Did it happen?' }}</p>
+  {% if days_left is not none %}{{ p.act(wish, 'came-true', 'It came true', 'Mark this goal as come true? Its streak ends here.', 'button small') }}{% endif %}
+  {{ details_form(false) }}
+</div>
+{% endif %}
+
+<section class="month-box panel">
+  <div class="month-head">
+    {% if before %}<a href="{{ url_for('web.goal', wish_id=wish.id, month=before.strftime('%Y-%m')) }}" aria-label="Previous month">{{ p.icon('back') }}</a>{% else %}<span></span>{% endif %}
+    <h2>{{ month.strftime('%B %Y') }}</h2>
+    {% if after %}<a href="{{ url_for('web.goal', wish_id=wish.id, month=after.strftime('%Y-%m')) }}" aria-label="Next month">{{ p.icon('next') }}</a>{% else %}<span></span>{% endif %}
+  </div>
+  <table class="month">
+    <thead><tr>{% for name in ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'] %}<th scope="col">{{ name }}</th>{% endfor %}</tr></thead>
+    <tbody>
+    {% for week in weeks %}
+      <tr>
+      {% for d in week %}
+        <td>
+        {% if d in marks %}
+          {% set m = marks[d] %}{% set target = d == wish.target_date %}
+          {% if m in words %}
+          <a href="{{ url_for('web.goal_day', wish_id=wish.id, day=d) }}" class="{{ m }} {{ 'target' if target }}"{% if d == today %} aria-current="date"{% endif %}>
+            <span>{{ d.day }}</span><i class="mark {{ m }}"></i>
+            <span class="sr">{{ 'Today. ' if d == today }}{{ words[m] }}{{ '. Target date' if target }}</span>
+          </a>
+          {% else %}<span class="later {{ 'target' if target }}"><span>{{ d.day }}</span>{% if target %}<small>Target</small>{% endif %}</span>{% endif %}
+        {% endif %}
+        </td>
+      {% endfor %}
+      </tr>
+    {% endfor %}
+    </tbody>
+  </table>
+  <p class="legend">
+    <span><i class="mark morning"></i>Morning</span><span><i class="mark late"></i>Late</span><span><i class="mark missed"></i>Missed</span>
+  </p>
+</section>
+
+{% if wish.status == 'active' and days_left is not none and days_left > 0 %}
+<details class="change panel"><summary>Edit description or date</summary>{{ details_form(true) }}</details>
+{% endif %}
+{% endblock %}
+{% macro details_form(full) %}
+<form method="post" class="{{ 'stack' if full else 'row' }} target-form" action="{{ url_for('web.change_details', wish_id=wish.id) }}">
+  {{ p.csrf() }}
+  {% if full %}<label>Description <textarea name="description" class="large" required minlength="3" maxlength="{{ max_description }}">{{ wish.description or '' }}</textarea></label>{% endif %}
+  <label class="inline">Target date <input name="target" type="date" required {% if not full %}min="{{ earliest }}"{% endif %} value="{{ wish.target_date if full else '' }}"></label>
+  <button class="button small">Save</button>
+</form>
+{% endmacro %}
